@@ -82,3 +82,32 @@ jobs:
           changelog: false
           skip_build: true
           skip_tag: false
+
+  pixi:
+    name: Recipes PR
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64
+    needs:
+      - release
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Open recipes PR
+        uses: greenroom-robotics/mise/.github/actions/recipes-pr@v8
+        with:
+          dispatch-sha: ${{ github.sha }}
+          package: is-core
+          package-dir: "."
+          ros-distro: kilted
+          gh-app-client-id: ${{ secrets.GH_APP_CLIENT_ID }}
+          gh-app-private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}

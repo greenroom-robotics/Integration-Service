@@ -100,12 +100,11 @@ jobs:
           persist-credentials: false
 
       - name: Open recipes PR
-        uses: greenroom-robotics/mise/.github/actions/recipes-pr@v8
+        uses: greenroom-robotics/mise/.github/actions/recipes-pr@v9
         with:
           dispatch-sha: ${{ github.sha }}
           package: is-core
           package-dir: "."
-          ros-distro: kilted
           gh-app-client-id: ${{ secrets.GH_APP_CLIENT_ID }}
           gh-app-private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}

@@ -3,46 +3,23 @@ name: Tag & Release
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
 jobs:
   release:
-    name: Create Release
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/image=ubuntu26-full-x64
     steps:
-      - name: Checkout this repository
-        uses: actions/checkout@v4
-
-      - name: Release
-        uses: Greenroom-Robotics/ros_semantic_release_action@main
-        with:
-          token: ${{ secrets.API_TOKEN_GITHUB }}
-          github_release: true
-          public: true
-          changelog: false
-          skip_build: true
-          skip_tag: false
-
-  pixi:
-    name: Recipes PR
-    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64
-    needs:
-      - release
-    permissions:
-      contents: read
-      id-token: write
-
-    steps:
-      - name: Checkout this repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          persist-credentials: false
 
-      - name: Open recipes PR
-        uses: greenroom-robotics/mise/.github/actions/recipes-pr@v9
+      - uses: greenroom-robotics/mise/.github/actions/release@v9
         with:
-          dispatch-sha: ${{ github.sha }}
-          package: is-core
           package-dir: "."
+          changelog: "false"
           gh-app-client-id: ${{ secrets.GH_APP_CLIENT_ID }}
           gh-app-private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
